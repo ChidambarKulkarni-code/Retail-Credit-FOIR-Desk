@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail Loan Eligibility & FOIR Desk</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="logo-mark">₹</span>
+        <span>Retail Credit <strong>FOIR Desk</strong></span>
+      </div>
+      <span class="policy-tag">Policy Basis: Reducing Balance</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Loan EMI & FOIR Eligibility Calculator</h1>
+        <p class="subtitle">Evaluate borrower debt-service headroom and year-by-year principal runoff</p>
+      </div>
+      <button id="export-btn" class="btn-secondary" type="button">Download CSV</button>
+    </div>
+
+    <section class="dashboard-grid">
+      <!-- Left: Borrower Inputs -->
+      <form id="calc-form" class="card">
+        <div class="card-header-row">
+          <span class="card-title">Facility & Income Inputs</span>
+          <div class="preset-tabs" role="group" aria-label="Loan Product Presets">
+            <button type="button" class="preset-btn active" data-rate="8.75" data-tenure="20" data-cap="60">Home</button>
+            <button type="button" class="preset-btn" data-rate="13.5" data-tenure="5" data-cap="50">Personal</button>
+            <button type="button" class="preset-btn" data-rate="10.25" data-tenure="15" data-cap="55">LAP</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="income">Net Monthly Income</label>
+            <div class="input-pill"><span>₹</span><input type="number" id="income" value="75000" min="10000" max="2000000" step="1000" /></div>
+          </div>
+          <input type="range" id="income-range" min="15000" max="500000" step="5000" value="75000" />
+          <div class="unit-hint" id="income-hint">₹75.00 Thousand</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="existing-emi">Existing Monthly EMIs</label>
+            <div class="input-pill"><span>₹</span><input type="number" id="existing-emi" value="5000" min="0" max="1000000" step="500" /></div>
+          </div>
+          <input type="range" id="existing-emi-range" min="0" max="200000" step="1000" value="5000" />
+          <div class="unit-hint" id="existing-hint">₹5.00 Thousand</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="principal">Requested Loan Amount</label>
+            <div class="input-pill"><span>₹</span><input type="number" id="principal" value="1000000" min="50000" max="50000000" step="10000" /></div>
+          </div>
+          <input type="range" id="principal-range" min="50000" max="10000000" step="50000" value="1000000" />
+          <div class="unit-hint" id="principal-hint">₹10.00 Lakhs</div>
+        </div>
+
+        <div class="two-col">
+          <div class="control-group">
+            <div class="control-header">
+              <label for="rate">Interest Rate (p.a.)</label>
+              <div class="input-pill"><input type="number" id="rate" value="9.5" min="5" max="28" step="0.1" /><span>%</span></div>
+            </div>
+            <input type="range" id="rate-range" min="6" max="24" step="0.25" value="9.5" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="tenure">Tenure</label>
+              <div class="input-pill"><input type="number" id="tenure" value="5" min="1" max="30" step="1" /><span>Yrs</span></div>
+            </div>
+            <input type="range" id="tenure-range" min="1" max="30" step="1" value="5" />
+          </div>
+        </div>
+      </form>
+
+      <!-- Right: Underwriting Assessment -->
+      <div class="card summary-card">
+        <div class="card-header-row">
+          <span class="card-title">Credit Assessment</span>
+          <span class="cap-label">Policy Cap: <strong id="cap-display">50%</strong></span>
+        </div>
+
+        <div class="hero-kpi">
+          <span class="kpi-label">Proposed Monthly EMI</span>
+          <div class="kpi-value" id="emi-out">₹21,002</div>
+        </div>
+
+        <div class="breakdown-section">
+          <div class="breakdown-labels">
+            <span><i class="dot principal-dot"></i> Principal: <strong id="principal-share">79.4%</strong></span>
+            <span><i class="dot interest-dot"></i> Interest: <strong id="interest-share">20.6%</strong></span>
+          </div>
+          <div class="stacked-bar">
+            <div id="bar-principal" class="bar-segment principal-bg" style="width: 79.4%"></div>
+            <div id="bar-interest" class="bar-segment interest-bg" style="width: 20.6%"></div>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="mini-kpi">
+            <span>Total Interest</span>
+            <strong id="interest-out">₹2,60,112</strong>
+          </div>
+          <div class="mini-kpi">
+            <span>Total Payable</span>
+            <strong id="total-out">₹12,60,112</strong>
+          </div>
+          <div class="mini-kpi">
+            <span>EMI Headroom</span>
+            <strong id="max-emi-out">₹32,500</strong>
+          </div>
+        </div>
+
+        <div class="foir-box">
+          <div class="foir-header">
+            <span>Total FOIR (Existing + Proposed)</span>
+            <strong id="foir-out">34.7%</strong>
+          </div>
+          <div class="foir-track">
+            <div id="foir-fill" class="foir-fill"></div>
+          </div>
+          <div id="status-badge" class="status-pill">Evaluating...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom: Schedule -->
+    <section class="card">
+      <div class="card-header-row">
+        <span class="card-title">Yearly Amortization Schedule</span>
+        <span class="legend-note">Highlighted row marks 50%+ principal repaid</span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Opening Balance</th>
+              <th>Principal Paid</th>
+              <th>Interest Paid</th>
+              <th>Closing Balance</th>
+              <th>Repaid (%)</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Built by <a href="https://github.com/ChidambarKulkarni-code" target="_blank" rel="noopener">Chidambar Kulkarni</a></span>
+      <span>Indicative reducing-balance calculation · Final sanction subject to bureau score & lender policy</span>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
